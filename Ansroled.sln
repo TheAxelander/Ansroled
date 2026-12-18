@@ -6,7 +6,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	ProjectSection(SolutionItems) = preProject
 		Ansroled.pupnet.conf = Ansroled.pupnet.conf
 		LICENSE = LICENSE
-		CHANGELOG = CHANGELOG
+		CHANGELOG.md = CHANGELOG.md
 		Deploy\ansroled.metainfo.xml = Deploy\ansroled.metainfo.xml
 		README.md = README.md
 	EndProjectSection
