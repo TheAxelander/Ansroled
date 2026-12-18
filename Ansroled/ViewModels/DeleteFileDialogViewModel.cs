@@ -1,7 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Reactive;
-using System.Reactive.Linq;
+using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Signals;
 using System.Threading.Tasks;
 using Ansroled.Common;
 using Ansroled.Common.DialogResponses;
@@ -9,6 +9,7 @@ using Ansroled.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ReactiveUI;
+using ReactiveUI.Binding;
 
 namespace Ansroled.ViewModels;
 
@@ -22,7 +23,7 @@ public partial class DeleteFileDialogViewModel : ViewModelBase
     private Editor _editor;
 
     public ObservableCollection<AnsibleFile> Files { get; }
-    public Interaction<DeleteFileResponse?, Unit> CloseDialog { get; }
+    public Interaction<DeleteFileResponse?, RxVoid> CloseDialog { get; }
     
     public Array Editors => Enum.GetValues(typeof(Editor));
     

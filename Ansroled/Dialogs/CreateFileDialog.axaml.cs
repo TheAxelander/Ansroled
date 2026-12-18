@@ -1,5 +1,6 @@
-using System.Reactive;
-using Avalonia.ReactiveUI;
+using System;
+using ReactiveUI.Primitives;
+using ReactiveUI.Avalonia;
 using ReactiveUI;
 using Ansroled.ViewModels;
 using Avalonia.Controls;
@@ -15,12 +16,12 @@ public partial class CreateFileDialog : ReactiveWindow<CreateFileDialogViewModel
         // This line is needed to make the previewer happy (the previewer plugin cannot handle the following line).
         if (Design.IsDesignMode) return;
         
-        this.WhenActivated(_ =>
+        this.WhenActivated((Action<IDisposable> _) =>
         {
             ViewModel!.CloseDialog.RegisterHandler(interaction =>
             {
                 Close(interaction.Input);
-                interaction.SetOutput(Unit.Default);
+                interaction.SetOutput(RxVoid.Default);
             });
         });
     }

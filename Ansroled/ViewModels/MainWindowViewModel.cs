@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Reactive.Linq;
+using ReactiveUI.Primitives.Signals;
 using System.Threading;
 using System.Threading.Tasks;
 using Ansroled.Common;
@@ -15,6 +15,7 @@ using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ReactiveUI;
+using ReactiveUI.Binding;
 
 namespace Ansroled.ViewModels;
 
@@ -63,7 +64,7 @@ public partial class MainWindowViewModel : ViewModelBase
     /// Number of visible editors besides Tasks, the view adjusts the columns of the editor grid accordingly
     /// </summary>
     [ObservableProperty]
-    private int _sideEditorCount = 6;
+    public partial int SideEditorCount { get; set; } = 6;
 
     public ObservableCollection<RoleViewModel> Roles { get; } = new();
     

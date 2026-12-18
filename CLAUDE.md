@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Ansroled is an Avalonia 11 desktop app (.NET 9, C#) that shows all files of an Ansible role (tasks, defaults, vars, meta, templates, handlers, files) side by side in one editor window. Linux is the primary target; Windows and macOS are untested.
+Ansroled is an Avalonia 12 desktop app (.NET 11, C#) that shows all files of an Ansible role (tasks, defaults, vars, meta, templates, handlers, files) side by side in one editor window. Linux is the primary target; Windows and macOS are untested.
 
 ## Commands
 
@@ -20,7 +20,7 @@ Pushing any git tag triggers `.github/workflows/publish-appimage.yml`, which bui
 
 ## Architecture
 
-**Two MVVM libraries are combined.** CommunityToolkit.Mvvm provides `[ObservableProperty]` and `[RelayCommand]`; ReactiveUI is used only for `Interaction<,>` and `ReactiveWindow<T>`/`WhenActivated`. AXAML uses compiled bindings, so views and templates need a correct `x:DataType`.
+**Two MVVM libraries are combined.** CommunityToolkit.Mvvm provides `[ObservableProperty]` and `[RelayCommand]`; ReactiveUI is used only for `Interaction<,>`, `ReactiveWindow<T>`/`WhenActivated` and one `WhenAnyValue`. It comes in through the `ReactiveUI.Avalonia` package; do not reference `ReactiveUI` directly, because a version newer than the one that package was built with crashes at startup. `WhenAnyValue` is source-generated, so a property it observes must be declared as a partial property (`[ObservableProperty] public partial ...`), not as an `[ObservableProperty]` field. AXAML uses compiled bindings, so views and templates need a correct `x:DataType`.
 
 **View model hierarchy:** `MainWindowViewModel` → `RoleViewModel` (one per role folder, with one `ObservableCollection<EditorViewModel>` per sub-folder) → `EditorViewModel` (one tab) → `AnsibleFile` (an Avalonia `IStorageFile` plus an AvaloniaEdit `TextDocument`). Opening a project folder treats every direct sub-folder as a role and eagerly reads the content of all its files. Only files directly inside the seven role sub-folders are loaded; nested directories are ignored.
 

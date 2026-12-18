@@ -1,12 +1,13 @@
 using System;
-using System.Reactive;
-using System.Reactive.Linq;
+using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Signals;
 using System.Threading.Tasks;
 using Ansroled.Common;
 using Ansroled.Common.DialogResponses;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ReactiveUI;
+using ReactiveUI.Binding;
 
 namespace Ansroled.ViewModels;
 
@@ -22,7 +23,7 @@ public partial class CreateFileDialogViewModel : ViewModelBase
     public Array Editors => Enum.GetValues(typeof(Editor));
     private bool CanOkExecute => !string.IsNullOrWhiteSpace(FileName);
     
-    public Interaction<NewFileResponse?, Unit> CloseDialog { get; }
+    public Interaction<NewFileResponse?, RxVoid> CloseDialog { get; }
 
     public CreateFileDialogViewModel()
     {

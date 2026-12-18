@@ -26,7 +26,7 @@ chmod a+x Ansroled.x86_64.AppImage
 
 I have not yet automized and tested builds for macOS and Windows, for that reason you have to compile and run it on your own.
 
-Ensure that you have installed `.NET 9.0 SDK` on your device.
+Ensure that you have installed `.NET 11.0 SDK` on your device.
 
 ``` bash
 git clone https://github.com/TheAxelander/Ansroled.git
@@ -40,9 +40,9 @@ To build and find an executable, run below commands:
 ``` bash
 # For Windows
 dotnet publish -r win-x64 -c Release --self-contained true -p:DebugType=None -p:DebugSymbols=false
-cd bin/Release/net9.0/win-x64/publish
+cd bin/Release/net11.0/win-x64/publish
 
 # For macOS
 dotnet publish -r osx-arm64 -c Release --self-contained true -p:DebugType=None -p:DebugSymbols=false
-cd bin/Release/net9.0/osx-arm64/publish
+cd bin/Release/net11.0/osx-arm64/publish
 ```

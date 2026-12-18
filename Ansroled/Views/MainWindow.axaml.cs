@@ -12,12 +12,14 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.TextMate;
 using ReactiveUI;
+using ReactiveUI.Binding;
+using ReactiveUI.Primitives;
 using TextMateSharp.Grammars;
 
 namespace Ansroled.Views;
@@ -53,9 +55,6 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     public MainWindow()
     {
         InitializeComponent();
-#if DEBUG        
-        this.AttachDevTools();
-#endif
         _statusTextBlock = this.Find<TextBlock>("StatusText")!;
 
         _editorGrid = this.Find<Grid>("EditorGrid")!;

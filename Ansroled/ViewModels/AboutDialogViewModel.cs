@@ -1,14 +1,15 @@
-using System.Reactive;
-using System.Reactive.Linq;
+using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Signals;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.Input;
 using ReactiveUI;
+using ReactiveUI.Binding;
 
 namespace Ansroled.ViewModels;
 
 public partial class AboutDialogViewModel : ViewModelBase
 {
-    public Interaction<object?, Unit> CloseDialog { get; }
+    public Interaction<object?, RxVoid> CloseDialog { get; }
 
     public AboutDialogViewModel()
     {

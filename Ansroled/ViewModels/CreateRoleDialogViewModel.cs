@@ -1,10 +1,11 @@
-using System.Reactive;
-using System.Reactive.Linq;
+using ReactiveUI.Primitives;
+using ReactiveUI.Primitives.Signals;
 using System.Threading.Tasks;
 using Ansroled.Common.DialogResponses;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ReactiveUI;
+using ReactiveUI.Binding;
 
 namespace Ansroled.ViewModels;
 
@@ -14,7 +15,7 @@ public partial class CreateRoleDialogViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(OkCommand))]
     private string _roleName;
     
-    public Interaction<NewRoleResponse?, Unit> CloseDialog { get; }
+    public Interaction<NewRoleResponse?, RxVoid> CloseDialog { get; }
     
     private bool CanOkExecute => !string.IsNullOrWhiteSpace(RoleName);
 
