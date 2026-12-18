@@ -79,6 +79,8 @@
                 </MenuItem>
             </MenuItem>
             <MenuItem Header="_View">
+                <MenuItem Header="Show all" Command="{Binding SwitchEditorVisibilityCommand}" CommandParameter="{x:Static common:Editor.All}"/>
+                <Separator/>
                 <MenuItem Header="Defaults" Command="{Binding SwitchEditorVisibilityCommand}" CommandParameter="{x:Static common:Editor.Defaults}">
                     <MenuItem.Icon>
                         <Image Source="/Assets/Icons/check.png" IsVisible="{Binding DefaultsEditorGridSetting.IsVisible}"/>

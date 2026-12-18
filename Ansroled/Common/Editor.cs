@@ -4,6 +4,9 @@ namespace Ansroled.Common;
 
 public enum Editor
 {
+    [StringValue("all")]
+    All,
+    
     [StringValue("tasks")]
     Tasks,
     

@@ -117,7 +117,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private async Task LoadData(CancellationToken token)
     {
         var homePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var fullPath = Path.Combine(homePath, "Projects", "theaxelander", "ansible-roles", "roles");
+        var fullPath = Path.Combine(homePath, "Projects", "theaxelander", "axelanderlab", "ansible", "roles");
         
         var folderService = ServiceHelper.Current.GetFolderService();
         CurrentFolder = await folderService.OpenFolderAsync(fullPath);
@@ -227,6 +227,14 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         switch (editor)
         {
+            case Editor.All:
+                DefaultsEditorGridSetting = GridSetting.Box1;
+                VarsEditorGridSetting = GridSetting.Box2;
+                MetaEditorGridSetting = GridSetting.Box3;
+                TemplatesEditorGridSetting = GridSetting.Box4;
+                HandlersEditorGridSetting = GridSetting.Box5;
+                FilesEditorGridSetting = GridSetting.Box6;
+                break;
             case Editor.Tasks:
                 // Do nothing as it should be always visible
                 break;
