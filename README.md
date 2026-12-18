@@ -46,16 +46,3 @@ cd bin/Release/net11.0/win-x64/publish
 dotnet publish -r osx-arm64 -c Release --self-contained true -p:DebugType=None -p:DebugSymbols=false
 cd bin/Release/net11.0/osx-arm64/publish
 ```
-
-## Releases
-
-1. Set `<Version>` in `Ansroled/Ansroled.csproj` (e.g. `1.1.0`)
-2. Add a section `## 1.1 (yyyy-mm-dd)` to `CHANGELOG.md`, it becomes the release notes
-3. Commit, then push the tag
-
-``` bash
-git tag -m "1.1" 1.1
-git push origin main 1.1
-```
-
-The workflow builds the `AppImage` and creates the GitHub release including a `SHA256SUMS` file.
