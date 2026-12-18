@@ -1,4 +1,4 @@
-## 1.1 (2026-12-xx)
+## 1.1 (2026-12-18)
 
 ### :gear: Features & Enhancements
 
