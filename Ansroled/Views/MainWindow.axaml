@@ -136,11 +136,11 @@
         <StackPanel x:Name="StatusBar" Background="Purple" Height="25" DockPanel.Dock="Bottom" Orientation="Horizontal">
             <TextBlock x:Name="StatusText" Text="Ready" Margin="5 0 0 0" VerticalAlignment="Center" FontSize="12"/>
         </StackPanel>
-        <Grid ColumnDefinitions="*,4,*,4,*,4,*" RowDefinitions="*,4,*">
-            <GridSplitter Grid.Column="1" Grid.Row="0" Grid.RowSpan="3" ResizeDirection="Columns"/>
-            <GridSplitter Grid.Column="3" Grid.Row="0" Grid.RowSpan="3" ResizeDirection="Columns"/>
-            <GridSplitter Grid.Column="5" Grid.Row="0" Grid.RowSpan="3" ResizeDirection="Columns"/>
-            <GridSplitter Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="6" ResizeDirection="Rows"/>
+        <Grid x:Name="EditorGrid" ColumnDefinitions="*,4,*,4,*,4,*" RowDefinitions="*,4,*">
+            <GridSplitter x:Name="ColumnSplitter1" Grid.Column="1" Grid.Row="0" Grid.RowSpan="3" ResizeDirection="Columns"/>
+            <GridSplitter x:Name="ColumnSplitter2" Grid.Column="3" Grid.Row="0" Grid.RowSpan="3" ResizeDirection="Columns"/>
+            <GridSplitter x:Name="ColumnSplitter3" Grid.Column="5" Grid.Row="0" Grid.RowSpan="3" ResizeDirection="Columns"/>
+            <GridSplitter x:Name="RowSplitter" Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="6" ResizeDirection="Rows"/>
             <!--Tasks-->
             <Border 
                 Grid.Column="{Binding TasksEditorGridSetting.Column}" 

@@ -41,9 +41,13 @@ public record GridSetting()
     public static GridSetting Box6 => new(6, 2);
     public static GridSetting Hidden => new(0, 0, false);
 
-    public static GridSetting GetBoxFromIndex(int index)
+    /// <summary>
+    /// Returns the slot for the editor at <paramref name="index"/>. An editor which is alone in the last column
+    /// (odd index equal to <paramref name="lastIndex"/>) spans the full height.
+    /// </summary>
+    public static GridSetting GetBoxFromIndex(int index, int lastIndex)
     {
-        return index switch
+        var box = index switch
         {
             0 => Box0,
             1 => Box1,
@@ -54,5 +58,7 @@ public record GridSetting()
             6 => Box6,
             _ => throw new IndexOutOfRangeException()
         };
+
+        return index == lastIndex && index % 2 == 1 ? box with { RowSpan = 3 } : box;
     }
 }

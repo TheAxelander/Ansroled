@@ -59,6 +59,12 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private GridSetting _filesEditorGridSetting;
 
+    /// <summary>
+    /// Number of visible editors besides Tasks, the view adjusts the columns of the editor grid accordingly
+    /// </summary>
+    [ObservableProperty]
+    private int _sideEditorCount = 6;
+
     public ObservableCollection<RoleViewModel> Roles { get; } = new();
     
     public Interaction<CreateRoleDialogViewModel, NewRoleResponse?> NewRoleDialog { get; }
@@ -251,14 +257,22 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private void UpdateEditorBoxPositions()
     {
+        var count = new[]
+        {
+            DefaultsEditorGridSetting, VarsEditorGridSetting, MetaEditorGridSetting,
+            TemplatesEditorGridSetting, HandlersEditorGridSetting, FilesEditorGridSetting
+        }.Count(i => i != GridSetting.Hidden);
+
         int index = 0;
-        TasksEditorGridSetting = GridSetting.GetBoxFromIndex(index);
-        if (DefaultsEditorGridSetting != GridSetting.Hidden) DefaultsEditorGridSetting = GridSetting.GetBoxFromIndex(++index);
-        if (VarsEditorGridSetting != GridSetting.Hidden) VarsEditorGridSetting = GridSetting.GetBoxFromIndex(++index);
-        if (MetaEditorGridSetting != GridSetting.Hidden) MetaEditorGridSetting = GridSetting.GetBoxFromIndex(++index);
-        if (TemplatesEditorGridSetting != GridSetting.Hidden) TemplatesEditorGridSetting = GridSetting.GetBoxFromIndex(++index);
-        if (HandlersEditorGridSetting != GridSetting.Hidden) HandlersEditorGridSetting = GridSetting.GetBoxFromIndex(++index);
-        if (FilesEditorGridSetting != GridSetting.Hidden) FilesEditorGridSetting = GridSetting.GetBoxFromIndex(++index);
+        TasksEditorGridSetting = GridSetting.GetBoxFromIndex(index, count);
+        if (DefaultsEditorGridSetting != GridSetting.Hidden) DefaultsEditorGridSetting = GridSetting.GetBoxFromIndex(++index, count);
+        if (VarsEditorGridSetting != GridSetting.Hidden) VarsEditorGridSetting = GridSetting.GetBoxFromIndex(++index, count);
+        if (MetaEditorGridSetting != GridSetting.Hidden) MetaEditorGridSetting = GridSetting.GetBoxFromIndex(++index, count);
+        if (TemplatesEditorGridSetting != GridSetting.Hidden) TemplatesEditorGridSetting = GridSetting.GetBoxFromIndex(++index, count);
+        if (HandlersEditorGridSetting != GridSetting.Hidden) HandlersEditorGridSetting = GridSetting.GetBoxFromIndex(++index, count);
+        if (FilesEditorGridSetting != GridSetting.Hidden) FilesEditorGridSetting = GridSetting.GetBoxFromIndex(++index, count);
+
+        SideEditorCount = count;
     }
     
     [RelayCommand]

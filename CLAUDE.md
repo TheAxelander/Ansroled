@@ -32,7 +32,7 @@ Pushing any git tag triggers `.github/workflows/publish-appimage.yml`, which bui
 - `MainWindow.axaml.cs`: the editor and TextMate fields, and the switch in `TabStrip_OnSelectionChanged`
 - `Common/GridSetting.cs`, if another grid position is needed
 
-**Editor layout:** `GridSetting` defines fixed slots `Box0`–`Box6`. Tasks always occupies `Box0`; toggling another editor hides it and re-packs the remaining visible ones into consecutive slots.
+**Editor layout:** `GridSetting` defines fixed slots `Box0`–`Box6`. Tasks always occupies `Box0`; toggling another editor hides it and re-packs the remaining visible ones into consecutive slots. A lone editor in the last column spans both rows. `SideEditorCount` tells `MainWindow.axaml.cs` (`UpdateEditorGrid`) how many columns and splitters to show; unneeded columns are collapsed to width 0 rather than removed, so the slot indices stay valid.
 
 **Dialogs:** `MainWindowViewModel` exposes an `Interaction<TDialogViewModel, TResponse?>` per dialog, and `MainWindow.axaml.cs` registers a handler that opens the window from `Dialogs/`. The dialog's view model returns its result through its own `CloseDialog` interaction, which the dialog's code-behind turns into `Close(result)`. Results are records in `Common/DialogResponses`; `null` means cancelled.
 
