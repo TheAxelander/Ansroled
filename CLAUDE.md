@@ -9,14 +9,14 @@ Ansroled is an Avalonia 12 desktop app (.NET 11, C#) that shows all files of an 
 ```bash
 dotnet build                      # from the repo root (Ansroled.sln)
 dotnet run --project Ansroled     # run the app
-pupnet --kind appimage            # build the AppImage into Deploy/bin (needs: dotnet tool install -g KuiperZone.PupNet)
+pupnet --kind appimage            # build the AppImage into Deploy/bin (needs: dotnet tool install -g KuiperZone.PupNet, and appimagetool-x86_64.AppImage in the PATH)
 ```
 
 There is no test project and no linter configuration.
 
 ## Releasing
 
-Pushing any git tag triggers `.github/workflows/publish-appimage.yml`, which builds the AppImage and creates a GitHub release. The version comes from `AppVersionRelease` in `Ansroled.pupnet.conf`, not from the tag or the csproj. PupNet also reads `CHANGELOG` for the release notes, so keep its `+ VERSION x.y.z; yyyy-mm-dd` heading format.
+See "Releases" in the README. `.github/workflows/release.yml` runs on a pushed version tag and fails unless `Ansroled.csproj` has the matching `<Version>` (tag `1.1` → `1.1.0`) and `CHANGELOG.md` has a `## 1.1 (date)` section, which becomes the release notes. `AppVersionRelease` in `Ansroled.pupnet.conf` is only a placeholder that the workflow overrides. The About dialog shows the assembly version.
 
 ## Architecture
 

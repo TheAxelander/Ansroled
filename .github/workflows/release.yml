@@ -1,0 +1,130 @@
+name: Release
+
+# Push a tag (e.g. `1.1` or `1.1.1`) that matches the version in Ansroled.csproj and
+# has a section in CHANGELOG.md. That section becomes the release notes.
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+# Run releases one after another so the "latest" check always sees a consistent state
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_VERSION: "11.0.x"
+  PUPNET_VERSION: "1.10.0"
+  # PupNet needs appimagetool in the PATH, update the checksum together with the version
+  APPIMAGETOOL_VERSION: "1.9.1"
+  APPIMAGETOOL_SHA256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+
+jobs:
+  preflight:
+    name: Validate Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      app-version: ${{ steps.version.outputs.app-version }}
+      is-latest: ${{ steps.version.outputs.is-latest }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Required to compare against all existing tags
+      - name: Validate version and determine latest
+        id: version
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+
+          # The project uses three-part versions, so a tag like 1.1 is 1.1.0 in Ansroled.csproj
+          APP_VERSION="${VERSION}"
+          if [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            APP_VERSION="${VERSION}.0"
+          fi
+          if ! grep -qF "<Version>${APP_VERSION}</Version>" Ansroled/Ansroled.csproj; then
+            echo "::error file=Ansroled/Ansroled.csproj::Version in Ansroled.csproj does not match tag ${VERSION} (expected ${APP_VERSION})"
+            exit 1
+          fi
+
+          if ! awk -v ver="${VERSION}" '/^## / && $2 "" == ver "" { found=1 } END { exit !found }' CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::No section '## ${VERSION}' found in CHANGELOG.md"
+            exit 1
+          fi
+
+          # Only the highest version gets "latest", so hotfixes for older versions don't replace it
+          HIGHEST=$(git tag -l | grep -E '^[0-9]+\.[0-9]+(\.[0-9]+)?$' | sort -V | tail -n 1)
+          IS_LATEST=$([ "${VERSION}" = "${HIGHEST}" ] && echo true || echo false)
+
+          echo "Version: ${VERSION}, highest tag: ${HIGHEST}, latest: ${IS_LATEST}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "app-version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "is-latest=${IS_LATEST}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build AppImage
+    needs: preflight
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Install PupNet and appimagetool
+        run: |
+          dotnet tool install -g KuiperZone.PupNet --version "${PUPNET_VERSION}"
+
+          # PupNet looks for exactly this file name
+          TOOL="${RUNNER_TEMP}/bin/appimagetool-x86_64.AppImage"
+          mkdir -p "${RUNNER_TEMP}/bin"
+          curl -fsSL --retry 3 -o "${TOOL}" \
+            "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-x86_64.AppImage"
+          echo "${APPIMAGETOOL_SHA256}  ${TOOL}" | sha256sum --check
+          chmod +x "${TOOL}"
+          echo "${RUNNER_TEMP}/bin" >> "$GITHUB_PATH"
+      - name: Build
+        env:
+          APP_VERSION: ${{ needs.preflight.outputs.app-version }}
+          APPIMAGE_EXTRACT_AND_RUN: "1" # Run appimagetool without FUSE
+        run: pupnet Ansroled.pupnet.conf --kind appimage --runtime linux-x64 --app-version "${APP_VERSION}" --skip-yes
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Ansroled.x86_64.AppImage
+          path: Deploy/bin/Ansroled.x86_64.AppImage
+          if-no-files-found: error
+
+  github-release:
+    name: Create GitHub Release
+    needs: [preflight, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum Ansroled.* > SHA256SUMS
+      - name: Create release from CHANGELOG
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          IS_LATEST: ${{ needs.preflight.outputs.is-latest }}
+        run: |
+          if gh release view "${VERSION}" > /dev/null 2>&1; then
+            echo "::notice::Release ${VERSION} already exists, skipping"
+            exit 0
+          fi
+
+          awk -v ver="${VERSION}" '/^## / { if (found) exit; if ($2 "" == ver "") { found=1; next } } found' CHANGELOG.md > release-notes.md
+
+          gh release create "${VERSION}" dist/* \
+            --verify-tag \
+            --title "${VERSION}" \
+            --notes-file release-notes.md \
+            --latest="${IS_LATEST}"

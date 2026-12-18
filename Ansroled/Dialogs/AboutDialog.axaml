@@ -26,7 +26,7 @@
             <TextBlock Text="Ansroled" HorizontalAlignment="Center" FontSize="18"/>
         </StackPanel>
         <StackPanel Spacing="5">
-            <TextBlock Text="Version 1.0.0"/>
+            <TextBlock Text="{Binding Version}"/>
             <TextBlock Text="Copyright (c) 2025 Alexander Preibisch"/>
             <TextBlock Text="MIT License"/>
             <TextBlock Text="GitHub Repository" Classes="LinkStyle" PointerPressed="OnLinkClicked" Tag="https://github.com/theaxelander/Ansroled"/>
