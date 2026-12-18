@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
 using System.Threading.Tasks;
@@ -20,7 +20,7 @@ public partial class CreateFileDialogViewModel : ViewModelBase
     [ObservableProperty]
     private Editor _editor;
     
-    public Array Editors => Enum.GetValues(typeof(Editor));
+    public IReadOnlyList<Editor> Editors => RoleEditors.Folders;
     private bool CanOkExecute => !string.IsNullOrWhiteSpace(FileName);
     
     public Interaction<NewFileResponse?, RxVoid> CloseDialog { get; }

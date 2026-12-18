@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:avaloniaEdit="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+             xmlns:editing="https://github.com/avaloniaui/avaloniaedit"
+             xmlns:vm="clr-namespace:Ansroled.ViewModels"
+             x:Class="Ansroled.Views.EditorPaneView"
+             x:DataType="vm:EditorPaneViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="editing|LineNumberMargin">
+            <Setter Property="MinWidthInDigits" Value="3"/>
+        </Style>
+        <Style Selector="TabStripItem">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="MinHeight" Value="35"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border BorderBrush="#393939" BorderThickness="1">
+        <Grid RowDefinitions="Auto,Auto,*">
+            <TextBlock Margin="5" Text="{Binding Title}"/>
+            <Button
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Margin="0,0,4,0"
+                Padding="0"
+                Width="20"
+                Height="20"
+                Background="Transparent"
+                ToolTip.Tip="Hide"
+                AutomationProperties.Name="{Binding HideButtonName}"
+                IsVisible="{Binding CanHide}"
+                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SwitchEditorVisibilityCommand}"
+                CommandParameter="{Binding Editor}">
+                <Path Data="M0,0 L8,8 M8,0 L0,8" Stroke="#b0b0b0" StrokeThickness="1.2"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Button>
+            <ScrollViewer
+                Grid.Row="1"
+                HorizontalScrollBarVisibility="Auto"
+                VerticalScrollBarVisibility="Disabled">
+                <TabStrip
+                    x:Name="FileTabs"
+                    Background="#1c1c1c"
+                    Height="35"
+                    ItemsSource="{Binding Files}">
+                    <TabStrip.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EditorViewModel">
+                            <TextBlock Text="{Binding File.FileName}"/>
+                        </DataTemplate>
+                    </TabStrip.ItemTemplate>
+                </TabStrip>
+            </ScrollViewer>
+            <avaloniaEdit:TextEditor
+                x:Name="TextEditor"
+                Grid.Row="2"
+                IsEnabled="False"
+                Background="#262626"
+                FontFamily="{StaticResource JetBrainsMono}"
+                FontSize="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).EditorFontSize}"
+                FontWeight="Light"
+                HorizontalScrollBarVisibility="Auto"
+                VerticalScrollBarVisibility="Visible"
+                ShowLineNumbers="True">
+                <avaloniaEdit:TextEditor.ContextFlyout>
+                    <MenuFlyout>
+                        <MenuItem Header="Copy" InputGesture="ctrl+C" Click="Copy_OnClick"/>
+                        <MenuItem Header="Cut" InputGesture="ctrl+X" Click="Cut_OnClick"/>
+                        <MenuItem Header="Paste" InputGesture="ctrl+V" Click="Paste_OnClick"/>
+                        <Separator/>
+                        <MenuItem Header="Select All" InputGesture="ctrl+A" Click="SelectAll_OnClick"/>
+                    </MenuFlyout>
+                </avaloniaEdit:TextEditor.ContextFlyout>
+            </avaloniaEdit:TextEditor>
+        </Grid>
+    </Border>
+</UserControl>

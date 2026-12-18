@@ -22,15 +22,17 @@ Pushing any git tag triggers `.github/workflows/publish-appimage.yml`, which bui
 
 **Two MVVM libraries are combined.** CommunityToolkit.Mvvm provides `[ObservableProperty]` and `[RelayCommand]`; ReactiveUI is used only for `Interaction<,>`, `ReactiveWindow<T>`/`WhenActivated` and one `WhenAnyValue`. It comes in through the `ReactiveUI.Avalonia` package; do not reference `ReactiveUI` directly, because a version newer than the one that package was built with crashes at startup. `WhenAnyValue` is source-generated, so a property it observes must be declared as a partial property (`[ObservableProperty] public partial ...`), not as an `[ObservableProperty]` field. AXAML uses compiled bindings, so views and templates need a correct `x:DataType`.
 
-**View model hierarchy:** `MainWindowViewModel` → `RoleViewModel` (one per role folder, with one `ObservableCollection<EditorViewModel>` per sub-folder) → `EditorViewModel` (one tab) → `AnsibleFile` (an Avalonia `IStorageFile` plus an AvaloniaEdit `TextDocument`). Opening a project folder treats every direct sub-folder as a role and eagerly reads the content of all its files. Only files directly inside the seven role sub-folders are loaded; nested directories are ignored.
+**View model hierarchy:** `MainWindowViewModel` → `RoleViewModel` (one per role folder, its `Files` dictionary holds one `ObservableCollection<EditorViewModel>` per sub-folder, keyed by `Editor`) → `EditorViewModel` (one tab) → `AnsibleFile` (an Avalonia `IStorageFile` plus an AvaloniaEdit `TextDocument`). Opening a project folder treats every direct sub-folder as a role and eagerly reads the content of all its files. Only files directly inside the seven role sub-folders are loaded; nested directories are ignored.
 
-**The `Editor` enum ties the role sub-folders together.** Its `[StringValue]` attribute holds the folder name on disk. Each editor is wired up by hand, so adding or changing one means touching all of:
+**Editor panes:** the seven `EditorPaneViewModel`s in `MainWindowViewModel` exist once per window; selecting a role swaps their `Files`. Each is shown by an `EditorPaneView` (tabs, `TextEditor`, TextMate installation), which sets grammar and document in code when the selected tab changes.
+
+The `Editor` enum ties the panes to the role sub-folders. Its `[StringValue]` attribute holds the folder name on disk; `RoleEditors.Folders` lists all values except `All`. Adding an editor means touching:
 - `Common/Editor.cs`
-- `RoleViewModel`: the collection, `FolderSet`, `GetRoleFilesAsync`, `GenerateNewRoleAsync`, and the switches in `CreateFileAsync`/`DeleteFileAsync`
-- `MainWindowViewModel`: the `*EditorGridSetting` property, `SwitchEditorVisibility`, `UpdateEditorBoxPositions`
-- `MainWindow.axaml`: a near-identical block per editor (TabStrip tagged with the enum value, plus a `TextEditor`)
-- `MainWindow.axaml.cs`: the editor and TextMate fields, and the switch in `TabStrip_OnSelectionChanged`
-- `Common/GridSetting.cs`, if another grid position is needed
+- `MainWindowViewModel`: a pane property, and its position in `Panes`
+- `MainWindow.axaml`: an `EditorPaneView` element and a View menu entry
+- `Common/GridSetting.cs` and the `EditorGrid` columns, as all slots are taken
+
+**Syntax highlighting** (`Common/Highlighting`): `HighlightingService.GetScope` selects the grammar by file name. It strips `.j2` first, so a template uses the grammar of the file it generates; unknown types fall back to YAML. `AnsibleRegistryOptions` injects `Assets/Grammars/jinja.tmLanguage.json` into every grammar, because TextMateSharp ships no Jinja grammar.
 
 **Editor layout:** `GridSetting` defines fixed slots `Box0`–`Box6`. Tasks always occupies `Box0`; toggling another editor hides it and re-packs the remaining visible ones into consecutive slots. A lone editor in the last column spans both rows. `SideEditorCount` tells `MainWindow.axaml.cs` (`UpdateEditorGrid`) how many columns and splitters to show; unneeded columns are collapsed to width 0 rather than removed, so the slot indices stay valid.
 

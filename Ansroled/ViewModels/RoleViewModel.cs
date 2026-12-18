@@ -20,24 +20,11 @@ public partial class RoleViewModel : ViewModelBase
     [ObservableProperty]
     private string _roleName;
     
-    public ObservableCollection<EditorViewModel> DefaultsFiles { get; } = new();
-    public ObservableCollection<EditorViewModel> FilesFiles { get; } = new();
-    public ObservableCollection<EditorViewModel> HandlersFiles { get; } = new();
-    public ObservableCollection<EditorViewModel> MetaFiles { get; } = new();
-    public ObservableCollection<EditorViewModel> TasksFiles { get; } = new();
-    public ObservableCollection<EditorViewModel> TemplatesFiles { get; } = new();
-    public ObservableCollection<EditorViewModel> VarsFiles { get; } = new();
-    
-    private List<Tuple<string, ObservableCollection<EditorViewModel>>> FolderSet =>
-    [
-        new("defaults", DefaultsFiles),
-        new("files", FilesFiles),
-        new("handlers", HandlersFiles),
-        new("meta", MetaFiles),
-        new("tasks", TasksFiles),
-        new("templates", TemplatesFiles),
-        new("vars", VarsFiles)
-    ];
+    /// <summary>
+    /// Files of each role sub-folder
+    /// </summary>
+    public IReadOnlyDictionary<Editor, ObservableCollection<EditorViewModel>> Files { get; } =
+        RoleEditors.Folders.ToDictionary(i => i, _ => new ObservableCollection<EditorViewModel>());
     
     private readonly IStorageFolder _folderReference = null!;
 
@@ -68,31 +55,22 @@ public partial class RoleViewModel : ViewModelBase
         var result = new RoleViewModel(newRoleFolder);
             
         // Create Ansible role sub-folders
-        await Task.WhenAll(
-            result.CreateSubFolder("defaults"), 
-            result.CreateSubFolder("files"),
-            result.CreateSubFolder("handlers"), 
-            result.CreateSubFolder("meta", DefaultFileContentHelper.MetaDefault), 
-            result.CreateSubFolder("tasks", DefaultFileContentHelper.TaskDefault), 
-            result.CreateSubFolder("templates"), 
-            result.CreateSubFolder("vars"));
+        await Task.WhenAll(RoleEditors.Folders.Select(i => result.CreateSubFolder(i.GetStringValue(), i switch
+        {
+            Editor.Meta => DefaultFileContentHelper.MetaDefault,
+            Editor.Tasks => DefaultFileContentHelper.TaskDefault,
+            _ => string.Empty
+        })));
         
         return result;
     }
     
     public async Task GetRoleFilesAsync()
     {
-        DefaultsFiles.Clear();
-        FilesFiles.Clear();
-        HandlersFiles.Clear();
-        MetaFiles.Clear();
-        TasksFiles.Clear();
-        TemplatesFiles.Clear();
-        VarsFiles.Clear();
-
-        foreach (var (folderName, files) in FolderSet)
+        foreach (var (editor, files) in Files)
         {
-            var folder = await _folderReference.GetFolderAsync(folderName);
+            files.Clear();
+            var folder = await _folderReference.GetFolderAsync(editor.GetStringValue());
             if (folder is null) continue;
             foreach (var ansibleFile in await ReadFilesFromFolderAsync(folder, includeContent: true))
             {
@@ -137,7 +115,7 @@ public partial class RoleViewModel : ViewModelBase
     public async Task SaveAllFilesAsync()
     {
         var tasks = new List<Task>();
-        foreach (var (_, files) in FolderSet)
+        foreach (var files in Files.Values)
         {
             tasks.AddRange(files.Select(i => i.File.SaveFileAsync()));
         }
@@ -162,33 +140,7 @@ public partial class RoleViewModel : ViewModelBase
             if (newFile is null) throw new Exception("Failed to create file.");
             var editorViewModel = new EditorViewModel(new AnsibleFile(newFile, dialogResponse.FileName));
 
-            switch (dialogResponse.Editor)
-            {
-                case Editor.Tasks:
-                    TasksFiles.Add(editorViewModel);
-                    break;
-                case Editor.Files:
-                    FilesFiles.Add(editorViewModel);
-                    break;
-                case Editor.Handlers:
-                    HandlersFiles.Add(editorViewModel);
-                    break;
-                case Editor.Defaults:
-                    DefaultsFiles.Add(editorViewModel);
-                    break;
-                case Editor.Meta:
-                    MetaFiles.Add(editorViewModel);
-                    break;
-                case Editor.Vars:
-                    VarsFiles.Add(editorViewModel);
-                    break;
-                case Editor.Templates:
-                    TemplatesFiles.Add(editorViewModel);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(dialogResponse.Editor), dialogResponse.Editor, null);
-            }
-
+            Files[dialogResponse.Editor].Add(editorViewModel);
         }
         catch (Exception e)
         {
@@ -215,30 +167,8 @@ public partial class RoleViewModel : ViewModelBase
         try
         {
             await dialogResponse.File.FileReference.DeleteAsync();
-            switch (dialogResponse.Editor)
-            {
-                case Editor.Tasks:
-                    TasksFiles.Remove(TasksFiles.First(i => i.File.FileName == dialogResponse.File.FileName));
-                    break;
-                case Editor.Files:
-                    FilesFiles.Remove(FilesFiles.First(i => i.File.FileName == dialogResponse.File.FileName));
-                    break;
-                case Editor.Handlers:
-                    HandlersFiles.Remove(HandlersFiles.First(i => i.File.FileName == dialogResponse.File.FileName));
-                    break;
-                case Editor.Defaults:
-                    DefaultsFiles.Remove(DefaultsFiles.First(i => i.File.FileName == dialogResponse.File.FileName));
-                    break;
-                case Editor.Meta:
-                    MetaFiles.Remove(MetaFiles.First(i => i.File.FileName == dialogResponse.File.FileName));
-                    break;
-                case Editor.Vars:
-                    VarsFiles.Remove(VarsFiles.First(i => i.File.FileName == dialogResponse.File.FileName));
-                    break;
-                case Editor.Templates:
-                    TemplatesFiles.Remove(TemplatesFiles.First(i => i.File.FileName == dialogResponse.File.FileName));
-                    break;
-            }
+            var files = Files[dialogResponse.Editor];
+            files.Remove(files.First(i => i.File.FileName == dialogResponse.File.FileName));
         }
         catch (Exception e)
         {

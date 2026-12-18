@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using ReactiveUI.Primitives;
 using ReactiveUI.Primitives.Signals;
@@ -25,7 +26,7 @@ public partial class DeleteFileDialogViewModel : ViewModelBase
     public ObservableCollection<AnsibleFile> Files { get; }
     public Interaction<DeleteFileResponse?, RxVoid> CloseDialog { get; }
     
-    public Array Editors => Enum.GetValues(typeof(Editor));
+    public IReadOnlyList<Editor> Editors => RoleEditors.Folders;
     
     private bool CanOkExecute => File is not null;
     

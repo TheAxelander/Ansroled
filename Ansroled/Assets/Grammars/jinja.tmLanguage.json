@@ -1,0 +1,55 @@
+{
+  "name": "Jinja (injection)",
+  "scopeName": "source.jinja.injection",
+  "injectionSelector": "L:source, L:text",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#statement" },
+    { "include": "#expression" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.block.jinja",
+      "begin": "\\{#",
+      "end": "#\\}"
+    },
+    "statement": {
+      "name": "meta.statement.jinja",
+      "begin": "\\{%[-+]?",
+      "end": "[-+]?%\\}",
+      "beginCaptures": { "0": { "name": "keyword.control.delimiter.jinja" } },
+      "endCaptures": { "0": { "name": "keyword.control.delimiter.jinja" } },
+      "patterns": [ { "include": "#code" } ]
+    },
+    "expression": {
+      "name": "meta.expression.jinja",
+      "begin": "\\{\\{[-+]?",
+      "end": "[-+]?\\}\\}",
+      "beginCaptures": { "0": { "name": "keyword.control.delimiter.jinja" } },
+      "endCaptures": { "0": { "name": "keyword.control.delimiter.jinja" } },
+      "patterns": [ { "include": "#code" } ]
+    },
+    "code": {
+      "patterns": [
+        { "name": "string.quoted.double.jinja", "match": "\"(?:\\\\.|[^\"\\\\])*\"" },
+        { "name": "string.quoted.single.jinja", "match": "'(?:\\\\.|[^'\\\\])*'" },
+        {
+          "match": "(\\|)\\s*([A-Za-z_][\\w.]*)",
+          "captures": {
+            "1": { "name": "keyword.operator.filter.jinja" },
+            "2": { "name": "entity.name.function.filter.jinja" }
+          }
+        },
+        { "name": "constant.language.jinja", "match": "(?<![\\w.])(?:true|false|none|True|False|None)\\b" },
+        {
+          "name": "keyword.control.jinja",
+          "match": "(?<![\\w.])(?:if|elif|else|endif|for|endfor|in|not|and|or|is|set|endset|block|endblock|extends|include|import|from|as|with|endwith|without|context|ignore|missing|macro|endmacro|call|endcall|filter|endfilter|raw|endraw|recursive|scoped|do|break|continue)\\b"
+        },
+        { "name": "constant.numeric.jinja", "match": "\\b\\d+(?:\\.\\d+)?\\b" },
+        { "name": "entity.name.function.jinja", "match": "[A-Za-z_]\\w*(?=\\s*\\()" },
+        { "name": "variable.other.jinja", "match": "[A-Za-z_]\\w*" },
+        { "name": "keyword.operator.jinja", "match": "==|!=|<=|>=|\\*\\*|//|[-+*/%~<>=]" }
+      ]
+    }
+  }
+}
